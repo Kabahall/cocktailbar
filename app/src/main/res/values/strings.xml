@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">CocktailBar</string>
+    <string name="cocktail_image">Cocktail image</string>
+</resources>
