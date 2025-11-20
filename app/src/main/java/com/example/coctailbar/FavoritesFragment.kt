@@ -8,7 +8,6 @@ import androidx.fragment.app.Fragment
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.cocktailbar.databinding.FragmentFavoritesBinding
-import com.sakleaw2.cocktailbar.Adapter.CocktailsAdapter
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -33,14 +32,9 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites) {
             onCocktailClick = { cocktail ->
                 openDetailActivity(cocktail)
             },
-            onCocktailLongClick = { cocktail ->
-                removeFromFavorites(cocktail)
-            },
             onFavoriteClick = { cocktail, shouldAdd ->
-                // В избранном фрагменте только удаление
-                if (!shouldAdd) {
-                    removeFromFavorites(cocktail)
-                }
+                // В избранном фрагменте при нажатии на сердце всегда удаляем
+                removeFromFavorites(cocktail)
             }
         )
 
@@ -54,8 +48,10 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites) {
         viewLifecycleOwner.lifecycleScope.launch {
             database.cocktailDao().getAll().collect { favorites ->
                 println("Избранные: ${favorites.size}")
-                adapter.submitList(favorites)
-                adapter.updateFavorites(favorites) // ← ОБНОВЛЯЕМ СТАТУС ИЗБРАННОГО
+                // Конвертируем CocktailEntity в Cocktail
+                val cocktailList = favorites.map { it.toCocktail() }
+                adapter.submitList(cocktailList)
+                adapter.updateFavorites(cocktailList) // ← Все коктейли в избранном
 
                 if (favorites.isEmpty()) {
                     binding.tvEmpty.visibility = View.VISIBLE
@@ -81,7 +77,7 @@ class FavoritesFragment : Fragment(R.layout.fragment_favorites) {
     private fun removeFromFavorites(cocktail: Cocktail) {
         viewLifecycleOwner.lifecycleScope.launch(Dispatchers.IO) {
             try {
-                database.cocktailDao().deleteById(cocktail.id)
+                database.cocktailDao().delete(cocktail.toEntity())
                 withContext(Dispatchers.Main) {
                     Toast.makeText(requireContext(), "Удалено из избранного", Toast.LENGTH_SHORT).show()
                 }

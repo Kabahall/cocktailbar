@@ -40,7 +40,7 @@
 
     </LinearLayout>
 
-    <!-- Иконка избранного -->
+    <!-- Иконка избранного с селектором -->
     <ImageView
         android:id="@+id/ivFavorite"
         android:layout_width="50dp"
@@ -48,6 +48,6 @@
         android:layout_marginStart="8dp"
         android:clickable="true"
         android:focusable="true"
-        android:src="@drawable/ic_heart" />
+        android:src="@drawable/ic_heart_selector" />
 
 </LinearLayout>
